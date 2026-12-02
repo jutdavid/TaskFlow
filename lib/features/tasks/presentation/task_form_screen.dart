@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+import '../../../core/task_failure.dart';
+import 'tasks_view_model.dart';
 
 class TaskDraft {
   const TaskDraft(this.title, this.description, this.priority, [this.dueDate]);
@@ -49,19 +53,41 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
     setState(() => _dueDate = picked);
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+    final viewModel = context.read<TasksViewModel>();
+    if (viewModel.isSaving) return;
+
+    final messenger = ScaffoldMessenger.of(context);
     final draft = TaskDraft(
       _title.text.trim(),
       _description.text.trim(),
       _priority,
       _dueDate,
     );
-    context.pop(draft);
+
+    try {
+      await viewModel.createTask(
+        draft.title,
+        draft.description,
+        draft.priority,
+      );
+      messenger.showSnackBar(const SnackBar(content: Text('Tarea creada')));
+      if (mounted) context.pop(true);
+    } catch (error) {
+      // El formulario sigue abierto para que se pueda intentar de nuevo.
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('No se pudo crear la tarea. ${describeError(error)}'),
+        ),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final isSaving = context.watch<TasksViewModel>().isSaving;
+
     return Scaffold(
       appBar: AppBar(title: const Text('Nueva tarea')),
       body: Form(
@@ -132,10 +158,13 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
               ],
             ),
             const SizedBox(height: 24),
-            FilledButton(onPressed: _submit, child: const Text('Guardar')),
+            FilledButton(
+              onPressed: isSaving ? null : _submit,
+              child: Text(isSaving ? 'Guardando...' : 'Guardar'),
+            ),
             const SizedBox(height: 8),
             OutlinedButton(
-              onPressed: () => context.pop(),
+              onPressed: isSaving ? null : () => context.pop(),
               child: const Text('Cancelar'),
             ),
           ],

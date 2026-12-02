@@ -101,3 +101,19 @@ Importante: JSONPlaceholder simula las escrituras. Responde con éxito (HTTP 200
 La descripción y la prioridad no forman parte de la API de práctica: se conservan solo de forma local.
 
 La app solo muestra un mensaje de éxito después de recibir la respuesta; si la petición falla, muestra un mensaje de error.
+
+
+## Manejo de errores
+
+TaskFlow traduce los errores técnicos de la red a mensajes comprensibles mediante `TaskFailure`, definido en `lib/core/task_failure.dart`. La vista nunca muestra el error técnico; este queda solo en la consola.
+
+- Sin conexión: "Revisa tu conexión a internet."
+- Tiempo agotado: "El servidor tardó demasiado en responder."
+- Respuesta HTTP 4xx o 5xx: "La API no pudo atender la solicitud (HTTP 404)." o "El servidor tuvo un problema (HTTP 500)."
+- Datos inesperados: "La API devolvió datos inesperados."
+
+La traducción ocurre en `RemoteTaskRepository`; el ViewModel guarda el mensaje y la lista ofrece el botón Reintentar para recuperar la carga.
+
+Control de envíos: el ViewModel tiene la bandera `isSaving`. Mientras se crea, edita o elimina una tarea, los botones se deshabilitan para evitar solicitudes duplicadas. Si la creación falla, el formulario permanece abierto y conserva lo escrito.
+
+Cómo provoqué los errores: apagué el WiFi y los datos para el error de conexión, y cambié temporalmente la ruta `/todos` por `/ruta-inexistente` para obtener un HTTP 404. Después restauré la ruta original.

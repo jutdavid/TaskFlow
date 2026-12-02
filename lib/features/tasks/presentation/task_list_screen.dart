@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import 'task_form_screen.dart';
 import 'tasks_view_model.dart';
 
 class TaskListScreen extends StatelessWidget {
@@ -27,25 +26,7 @@ class TaskListScreen extends StatelessWidget {
       ),
       body: _buildBody(context, viewModel),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () async {
-          final draft = await context.push<TaskDraft>('/new');
-          if (!context.mounted || draft == null) return;
-          final messenger = ScaffoldMessenger.of(context);
-          try {
-            await context.read<TasksViewModel>().createTask(
-              draft.title,
-              draft.description,
-              draft.priority,
-            );
-            messenger.showSnackBar(
-              const SnackBar(content: Text('Tarea creada')),
-            );
-          } catch (_) {
-            messenger.showSnackBar(
-              const SnackBar(content: Text('No se pudo crear la tarea')),
-            );
-          }
-        },
+        onPressed: () => context.push<bool>('/new'),
         icon: const Icon(Icons.add),
         label: const Text('Nueva tarea'),
       ),
@@ -58,18 +39,21 @@ class TaskListScreen extends StatelessWidget {
     }
     if (viewModel.errorMessage != null) {
       return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.wifi_off, size: 48),
-            const SizedBox(height: 12),
-            Text(viewModel.errorMessage!),
-            const SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: () => context.read<TasksViewModel>().loadTasks(),
-              child: const Text('Reintentar'),
-            ),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.wifi_off, size: 48),
+              const SizedBox(height: 12),
+              Text(viewModel.errorMessage!, textAlign: TextAlign.center),
+              const SizedBox(height: 12),
+              ElevatedButton(
+                onPressed: () => context.read<TasksViewModel>().loadTasks(),
+                child: const Text('Reintentar'),
+              ),
+            ],
+          ),
         ),
       );
     }
