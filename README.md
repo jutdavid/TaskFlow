@@ -117,3 +117,14 @@ La traducción ocurre en `RemoteTaskRepository`; el ViewModel guarda el mensaje 
 Control de envíos: el ViewModel tiene la bandera `isSaving`. Mientras se crea, edita o elimina una tarea, los botones se deshabilitan para evitar solicitudes duplicadas. Si la creación falla, el formulario permanece abierto y conserva lo escrito.
 
 Cómo provoqué los errores: apagué el WiFi y los datos para el error de conexión, y cambié temporalmente la ruta `/todos` por `/ruta-inexistente` para obtener un HTTP 404. Después restauré la ruta original.
+
+
+## Pruebas
+
+TaskFlow incluye pruebas automáticas que no dependen de internet. Usan `FakeTaskRepository`, un repositorio en memoria que reemplaza a la API real.
+
+- `test/task_model_test.dart`: comprueba que `Task.fromJson` convierte `completed` y completa los campos que la API no entrega.
+- `test/tasks_view_model_test.dart`: comprueba el estado vacío, el mensaje de error y la carga de tareas.
+- `test/task_widgets_test.dart`: comprueba que el formulario exige un título y que la lista muestra el estado vacío y el error con el botón Reintentar.
+
+Para ejecutarlas: `flutter test`
