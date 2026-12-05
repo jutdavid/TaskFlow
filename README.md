@@ -128,3 +128,14 @@ TaskFlow incluye pruebas automáticas que no dependen de internet. Usan `FakeTas
 - `test/task_widgets_test.dart`: comprueba que el formulario exige un título y que la lista muestra el estado vacío y el error con el botón Reintentar.
 
 Para ejecutarlas: `flutter test`
+
+
+## Preferencias del usuario
+
+La pantalla de Configuración (ruta `/settings`, icono de engranaje en la lista) permite guardar el nombre mostrado. TaskFlow lo recuerda al cerrar y volver a abrir la aplicación.
+
+- Paquete: `shared_preferences` (API `SharedPreferencesAsync`).
+- Clave: `user_name`. Si no hay nada guardado, se usa el nombre inicial "Estudiante".
+- Clase: `UserPreferences` en `lib/core/user_preferences.dart`.
+
+Es una preferencia local y no sensible. No es una sesión autenticada: la API de práctica no exige autenticación, por lo que no se guardan contraseñas ni tokens.
