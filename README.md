@@ -139,3 +139,17 @@ La pantalla de Configuración (ruta `/settings`, icono de engranaje en la lista)
 - Clase: `UserPreferences` en `lib/core/user_preferences.dart`.
 
 Es una preferencia local y no sensible. No es una sesión autenticada: la API de práctica no exige autenticación, por lo que no se guardan contraseñas ni tokens.
+
+
+## Búsqueda y filtros
+
+La lista de tareas permite buscar por título, filtrar por estado y recuperar la lista completa.
+
+- Buscar por título: compara el texto con el título sin distinguir mayúsculas.
+- Solo pendientes: oculta las tareas completadas. Se puede combinar con la búsqueda.
+- Limpiar filtros: borra el texto y apaga el filtro para volver a la lista completa.
+- Sin resultados: si ninguna tarea cumple los filtros se muestra "No hay resultados para estos filtros.". Es distinto del estado vacío de la API.
+
+El filtro solo cambia lo que se muestra: `TasksViewModel.visibleTasks` es una lista derivada y la lista original (`tasks`) no se modifica, por lo que no hace falta volver a consultar la API.
+
+Accesibilidad: los botones de icono tienen `tooltip`, los iconos de estado tienen etiqueta para lectores de pantalla ("Completada" o "Pendiente") y el estado no depende solo del color.
